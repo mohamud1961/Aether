@@ -1,13 +1,31 @@
 # Aether
 
-**Aether is a one-person AI lab working on the biggest remaining gap in frontier AI: incorrect work. Today's agents
-are capable enough to do the work, yet they deliver wrong results they believe are right.**
+**Aether is a one-person AI lab working on incorrect work: agents that are capable enough to do the job, yet hand in
+wrong results they believe are right.**
 
 That gap is now the bottleneck on cost, on autonomy and on safety. A major cause is false confidence: the agent
 treats an assumption as evidence, checks its work against that assumption, and reports "done". Core Agent, the
 lab's first result, is the instrument used to study it.
 
 By [Mohamud Mohamud](https://github.com/mohamud1961)
+
+## Results so far
+
+- **Inside the model ([unstated-values](https://github.com/mohamud1961/unstated-values), Nov 2026).** Models give
+  values their context doesn't state, usually copied from an example. Seven open models from four families do it on
+  10–41% of such items. A linear probe on the model's own activations reads "not stated" at AUROC 1.00 (Qwen2.5
+  0.5B–7B), even on the answers where it then gave a value. Gated by that probe, a push along the model's own "not
+  stated" direction cut copied values 33 → 0 of 48 at 7B, with stated answers unchanged. A LoRA on a 40B agent model
+  cut fill-ins 118 → 36 of 180, but made the coding agent worse (14/32 → 11/32), because training damaged merged
+  closing-bracket tokens. Open benchmark, scorer and full report.
+- **The agent ([core-agent](https://github.com/mohamud1961/core-agent)).** Same passes as Codex on 25 Terminal-Bench
+  2.1 tasks (25/25 each, same model), 26% cheaper.
+- **The failure in the wild (below).** Across more than 4,000 graded agent trials, the most common failure is an
+  assumption later treated as evidence. In 15 of 16 audited failures, the deciding fact was already in the
+  environment.
+
+*Research directed by Mohamud Mohamud. Much of the implementation and writing was done by AI agents (Claude, Codex)
+under his direction; every number is checked against run logs.*
 
 ## Why it matters
 
@@ -136,7 +154,7 @@ Code, quickstart and how it is built: **[github.com/mohamud1961/core-agent](http
 |---|---|---|
 | **Hiring AI engineers** (startups, product teams) | **[Core Agent](https://github.com/mohamud1961/core-agent)** | The cost comparison with Codex, real runs, a 60-second quickstart, how it is built and tested |
 | **Hiring research engineers** (labs, senior roles) | Read on, then [Core Agent](https://github.com/mohamud1961/core-agent) and [research/findings.md](research/findings.md) | How the engineering and the research fit, and the evidence behind each design choice |
-| **Fellowships, residencies and grants** | **[research/incorrect-work.md](research/incorrect-work.md)**, then [research/](research/) | Incorrect work: the problem, the evidence from more than 4,000 trials, the plan, the method and the negative results |
+| **Fellowships, residencies and grants** | **[unstated-values](https://github.com/mohamud1961/unstated-values)** (the model-internals study), then [research/incorrect-work.md](research/incorrect-work.md) | Incorrect work: the problem, the evidence from more than 4,000 trials, the plan, the method and the negative results |
 
 ## At a glance
 
