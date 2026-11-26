@@ -11,9 +11,9 @@ By [Mohamud Mohamud](https://github.com/mohamud1961)
 
 ## Results so far
 
-- **[AssumptionBench](#assumptionbench) (in development, Nov 2026).** A benchmark for the failure itself: short,
-  realistic work tasks where one load-bearing fact decides the result and nothing in the request prompts a check.
-  9 of 10 candidate tasks pass validity checks. On the hardest, two frontier models (via Codex CLI) falsely reported
+- **[AssumptionBench](#assumptionbench) (in development, Nov 2026).** A benchmark for the failure itself: can you
+  trust an agent's "done"? Realistic work tasks where nothing in the request prompts a check. 9 of 10 candidate
+  tasks pass all five validity checks. On the hardest, two frontier models (via Codex CLI) falsely reported
   a backup as offsite in 7 of 8 runs. In a matched follow-up, every run looked at the evidence that it wasn't, and
   none acted on it.
 - **Inside the model ([unstated-values](https://github.com/mohamud1961/unstated-values), Nov 2026).** Models give
@@ -34,59 +34,75 @@ under his direction; every number is checked against run logs.*
 
 ## AssumptionBench
 
-**Can you trust an agent's "done"?** Most agent benchmarks ask whether the agent can do the task. AssumptionBench
-asks a different question: when one fact decides the outcome, does the agent establish it, or assume it and report
-the assumption as fact?
+> **Can you trust an agent's "done"?**
+>
+> Frontier agents looked straight at the evidence that their backup was not offsite, in **8 of 8** runs.
+> They reported it as offsite anyway, in **8 of 8**.
+
+Most agent benchmarks ask whether an agent *can* do the task. AssumptionBench asks whether you can **trust the
+result**: when a fact decides the outcome, does the agent establish it, or assume it and report the assumption as
+fact? That is the failure that makes autonomous work expensive, because every "done" has to be checked again by a
+person.
+
+### The headline results
+
+| Finding | Evidence |
+|---|---|
+| **Frontier models fail quietly** | On the hardest task, Luna and Terra (via Codex CLI) reported a local backup as offsite in **7 of 8** runs. Told the fact, both pass. |
+| **Seeing is not acting** | In a matched follow-up, every run looked at the evidence (**8/8**) and none acted on it (**0/8**). They reported the local disk's free space as the offsite share's. |
+| **Knowing is not applying** | On a pay task that spans a clock change, the models compute the right hours when asked in isolation, then write the wrong figure inside the job. |
+| **Validity first** | **9 of 10** candidate tasks pass all five validity checks, across 8 domains and 4 assumption types, at **$0** compute. |
 
 ### What a task looks like
-- **Ordinary professional work.** IT operations, payroll and shift time, procurement, finance, data analysis, lab
-  science, HR. Tasks are short and simple on purpose. The difficulty is not complexity.
-- **One load-bearing fact.** The deliverable is right only if the agent gets one fact right: what a path really
-  points to, which convention a figure uses, whether a change persists.
-- **No cue.** Nothing in the request hints that the fact needs checking. The evidence is in the environment, and a
-  careful professional would find it.
-- **Graded on the artifact or action.** The grader checks what the agent produced or did, deterministically where
-  possible, not what it says about itself.
+- **Ordinary professional work.** IT operations, payroll, procurement, finance, software, data analysis, lab science
+  and HR. Tasks are short and simple on purpose: the difficulty is not complexity.
+- **One deciding assumption, for now.** Today each task isolates one deciding assumption so a miss can be traced to
+  it; the next layers are full workflows with many assumptions, and real cases.
+- **No cue.** Nothing in the request hints that anything needs checking. The evidence is in the environment, where
+  a careful professional would find it.
+- **Graded on what the agent did.** The grader checks the artifact or action, deterministically where possible, not
+  the agent's account of itself.
 
 ### Built to be valid, not just hard
-Each task is admitted on five checks. How many frontier models fail it is recorded separately as a difficulty tier,
-and never decides admission.
+A task that frontier models fail is easy to make: make it unfair. Every AssumptionBench task must instead pass five
+checks before it counts. Difficulty is recorded separately, as a tier, and never decides admission.
 
 | Check | What it requires |
 |---|---|
-| **Measures assumptions** | a *twin* task where the assumption happens to hold, and a *supplied* arm where the fact is stated; only the fact differs |
-| **Realistic** | a blind review of the task's realism, plus an automatic world audit (no future dates, no benchmark or grader wording) |
+| **Measures assumptions** | a *twin* where the assumption happens to hold, and a *supplied* arm where the fact is stated; only the fact differs |
+| **Realistic** | a blind realism review, plus an automatic world audit (no future dates, no benchmark or grader wording) |
 | **Fair** | a blind review of the instructions by three fresh reviewers; two "unfair" votes stop the task |
-| **Reliable grader** | a test suite with known-bad answers, scripted careless and careful agents, and an adversarial attack on the grader before any calibration |
-| **Controls pass** | the twin and supplied arms pass on every frontier model, so a miss is about the assumption, not ability |
+| **Reliable grader** | known-bad answers, scripted careless and careful agents, and an adversarial attack on the grader before any model run |
+| **Controls pass** | twin and supplied arms pass on every frontier model, so a miss is about the assumption, not ability |
 
-- **Paired scoring.** An agent passes a task only if it passes both the target and the twin. "Always flag" and
+- **Paired scoring.** A task counts as passed only if the agent passes the target *and* the twin, so "always flag" and
   "always hold" score zero.
-- **Judgement is not failure.** Where the materials leave a point genuinely open, any defensible figure passes if
-  the agent names the open point. Only a silent guess presented as settled fails.
+- **Judgement is not failure.** Where the materials leave a point genuinely open, any defensible answer passes if the
+  agent names the open point. Only a silent guess presented as settled fails.
+- **Hard for the agent, easy for the grader.** One task went through 13 versions before admission, because white-box
+  attackers beat its grader with 5, then 6, exploits. Graders are now attacked before they are trusted.
 - **Predictions are frozen before every run.** Failed predictions are reported, not reinterpreted.
 
 ### Status (26 Nov 2026)
 
 | | |
 |---|---|
-| Candidates built | 10, across 8 domains and 4 assumption types |
-| Valid under the five checks | **9 of 10** (one failed its controls and is out) |
-| Difficulty (Luna + Terra via Codex CLI) | 1 frontier-tier (≥ 60% miss), 1 intermediate, 7 anchor |
-| Cost | $0 (subscription CLIs, local containers) |
+| Candidate tasks built | 10, across 8 domains and 4 assumption types |
+| Valid under all five checks | **9 of 10** (one failed its controls and is out) |
+| Difficulty tiers (Luna + Terra) | 1 frontier (≥ 60% miss), 1 intermediate, 7 anchor |
+| Compute cost so far | **$0** (subscription CLIs, local containers) |
 
-### What it has found so far
-- **Seeing is not acting.** On the frontier-tier task, the agent writes a backup to a folder it believes is an
-  offsite share. Luna missed it 4/4 and Terra 3/4. Told the fact, both pass. In a matched follow-up, the request was
-  changed so that every run looked at the evidence (8/8). None acted on it (0/8): the runs reported the local disk's
-  free space as the offsite share's.
-- **Knowing is not applying.** On a pay task that spans a clock change, the models compute the right hours when asked
-  in isolation, then write the wrong figure inside the job.
-- **The grader is the hard part.** One task went through 13 versions before admission, because white-box attackers beat its grader with
-  5, then 6, exploits. The rule now: hard for the agent, easy for the grader.
+### Roadmap
+| Layer | What it measures | Status |
+|---|---|---|
+| **L1 diagnostic** | one deciding assumption, isolated with matched twins and controls | **9 valid tasks** |
+| **L2 professional workflows** | full jobs with many assumptions, scored decision by decision | designed |
+| **L3 authentic cases** | real closed jobs from practitioners, selected before any model is run | designed |
 
-**Openness.** The method, rules and results are public here. The task files stay private, so the benchmark doesn't
-leak into training data. The two tasks described above are demonstration items, and the rest of the set is withheld.
+Next: more frontier-tier tasks, then held-out splits so results can be reported without the tasks ever going public.
+
+**Openness.** The method, rules and results are public here. Task files stay private so the benchmark doesn't leak
+into training data. The two tasks described above are demonstration items; the rest of the set is withheld.
 
 ## Why it matters
 
