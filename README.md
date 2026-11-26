@@ -3,9 +3,9 @@
 **Aether is a one-person AI lab working on incorrect work: agents that are capable enough to do the job, yet hand in
 wrong results they believe are right.**
 
-That gap is now the bottleneck on cost, on autonomy and on safety. A major cause is false confidence: the agent
-treats an assumption as evidence, checks its work against that assumption, and reports "done". Core Agent, the
-lab's first result, is the instrument used to study it.
+The cause is usually false confidence. The agent treats an assumption as evidence, checks its work against that
+assumption, and reports "done". Aether measures it with **AssumptionBench**, traces it inside the model with
+**unstated-values**, and studies it at scale with its own agent, **Core**.
 
 By [Mohamud Mohamud](https://github.com/mohamud1961)
 
@@ -38,6 +38,8 @@ under his direction; every number is checked against run logs.*
 >
 > Frontier agents looked straight at the evidence that their backup was not offsite, in **8 of 8** runs.
 > They reported it as offsite anyway, in **8 of 8**.
+
+<p align="center"><img src="assets/saw-vs-acted.svg" alt="Looked at the evidence 8 of 8; acted on it 0 of 8" width="600"></p>
 
 Most agent benchmarks ask whether an agent *can* do the task. AssumptionBench asks whether you can **trust the
 result**: when a fact decides the outcome, does the agent establish it, or assume it and report the assumption as
@@ -189,8 +191,8 @@ Every number and source: [research/incorrect-work.md](research/incorrect-work.md
 1. **The Incorrect Work report.** Tens of thousands of public and Aether traces across labs and benchmarks, traced
    to where wrong work starts: the deciding fact is never checked; it is checked and overridden; or the agent
    "verifies" against its own assumption, so the check passes and the error survives.
-2. **An open benchmark.** Tasks where the agent's own claim can be compared with the real state of the work, with
-   graders tested against known-bad solutions.
+2. **[AssumptionBench](#assumptionbench).** Tasks where the agent's own claim can be compared with the real state of
+   the work, with twins, controls and graders attacked before they are trusted.
 3. **Find the fix.** Pre-registered tests of candidate safeguards across frontier agents and models, with every
    trace published and failed predictions recorded as failed. The target is the hard case: an agent that builds its
    own independent check when there is no outside reference, and trusts what it finds, so its "done" can be trusted
@@ -202,7 +204,7 @@ itself does not yet. Every attempt so far, including self-check prompts, a same-
 provenance detectors and blind authored checks, has failed its pre-registered bar. This is unsolved, and it is the
 work ahead.
 
-## First result: Core Agent
+## The agent: Core
 
 Core is the lab's instrument, not the lab itself. Every call, token and second is recorded, so each wrong decision
 can be traced to the moment it was made. It is cheap enough to run experiments at scale, and its harness never
@@ -231,174 +233,39 @@ Code, quickstart and how it is built: **[github.com/mohamud1961/core-agent](http
 |---|---|---|
 | **Hiring AI engineers** (startups, product teams) | **[Core Agent](https://github.com/mohamud1961/core-agent)** | The cost comparison with Codex, real runs, a 60-second quickstart, how it is built and tested |
 | **Hiring research engineers** (labs, senior roles) | Read on, then [Core Agent](https://github.com/mohamud1961/core-agent) and [research/findings.md](research/findings.md) | How the engineering and the research fit, and the evidence behind each design choice |
+| **Building evals, benchmarks or RL environments** | **[AssumptionBench](#assumptionbench)**, then [evals/](evals/) | How tasks are made hard but fair: twins, supplied-fact controls, blind fairness reviews and graders attacked before any model run |
 | **Fellowships, residencies and grants** | **[unstated-values](https://github.com/mohamud1961/unstated-values)** (the model-internals study), then [research/incorrect-work.md](research/incorrect-work.md) | Incorrect work: the problem, the evidence from more than 4,000 trials, the plan, the method and the negative results |
 
-## At a glance
+## The lab's record
+
+Behind the headline results is a long, documented programme. The detail lives in linked pages; the summary is here.
 
 | | |
 |---|---|
-| **The agent** | Core: about 23,000 lines of Python in 120 modules, 174 test files, every call, token and second recorded |
-| **Real work** | Hard tasks graded by hidden tests, from EU bank capital rules to CAD from a drawing, for $0.005 to $0.20 a job |
-| **The research** | Five harness generations, 151 evaluation records, 32 retired mechanisms with the evidence that retired them |
-| **External evidence** | A trace study of 312 runs from another agent system, across 12+ failure families |
-| **Method** | Written predictions before each run, held-out checks, known-bad controls, row-level trace audits |
-| **Build record** | About 840 commits with their real dates, Core's 373 among them |
+| **The agent** | Core: about 23,000 lines of Python in 120 modules, every call, token and second recorded |
+| **Five harness generations** | each tested a different answer to "what should the harness add?", and each was replaced because a measurement said so ([generations](research/generations/)) |
+| **Evaluations** | 151 evaluation records; 28 current tasks with graders, known-bad states and careless-agent controls ([evals](evals/)) |
+| **Retired ideas** | 32 mechanisms retired on evidence, each with the reason it died ([cemetery](research/cemetery.md)) |
+| **External traces** | a study of 312 runs from another agent system, across 12+ failure families ([synthesis](research/synthesis/README.md)) |
+| **Build record** | about 840 commits with their real dates |
 
-## How the two fit together
+**Selected findings** ([all findings, with evidence and limits](research/findings.md)):
+- **Verifiers fail quietly.** A completion verifier reported success across 20 runs while executing 0 real checks. A
+  reviewer shown the real outputs but *not* the agent's claims caught 15 of 18 wrong finishes; shown the claims, 10.
+- **Models answer pointed questions well, but don't ask them.** Shown its output in a field-aware view, a model
+  caught a reversed file 18 of 18 times; shown it raw, 1 in 18. Inside real runs, the same evidence led to 1 repair
+  in 9.
+- **Cheaper calls made runs more expensive.** Cutting context by 29% raised model calls by 56%. A cache-stable
+  request prefix instead halved cost per run at equal passes.
+- **Most measured wins were measurement artefacts.** A "78.5%" batch was a rate-limit storm: 456 of 482 verifier
+  rounds had errored.
+- **Head-to-head comparisons with other agents are mixed.** They were chosen after the runs, and they include losses.
+  The full record, with caveats: [research/head-to-head.md](research/head-to-head.md).
 
-Core is the working agent. The research is how it got that way. Every change to Core starts as a small,
-switchable experiment with a written prediction, runs on real tasks, and is kept only if the numbers hold up on
-tasks it was not tuned on. Ideas that do not earn their place are removed quickly and cheaply, and the record of
-why is kept. The research is the evidence behind each design choice; Core is the proof that the research ships.
-
-- How Core is built: [BUILDING.md](https://github.com/mohamud1961/core-agent/blob/main/BUILDING.md)
-- What was tried, kept and removed: [EXPERIMENTS.md](https://github.com/mohamud1961/core-agent/blob/main/EXPERIMENTS.md)
-- The research findings: [research/findings.md](research/findings.md)
-
-# The research
-
-## Empirical work at a glance
-
-- **Evaluation programme:** 151 evaluation records across five generations; the current public suite has 28 tasks
-  across nine target areas. Start with the [evaluation catalogue](evals/catalogue.md) and
-  [current task suite](evals/README.md).
-- **External-agent analysis:** a Deep Synthesis across five source systems and 12+ failure families, including a
-  trace study of **312 parseable runs from one external system**, called Harness B. Read the
-  [synthesis guide](research/synthesis/README.md) and its
-  [18 trace-question families](research/synthesis/harness_b_answered_questions.md).
-- **Evaluation method:** pre-registered predictions and sentinels, known-bad and careless-agent controls, held-out
-  comparisons, and row-level audits. The methods and their limits are documented in
-  [evaluation methods](evals/README.md).
-
-The public repository contains analysis summaries, not the raw 312-run trace bundles or all source captures.
-Citations marked `[private-source: ...]` refer to evidence that readers cannot open from this repository. The
-published synthesis is behavioral analysis of that corpus, not source-level proof of Harness B's internal design.
-No clean, frozen, official benchmark win is claimed in the public record; see the
-[generation status](research/generations/README.md).
-
-## The thesis
-
-> **The better the model, the better the system.**
-
-A harness should measure and release model capability, not supply it. Every mechanism is held to one test: *would a
-stronger model make this code redundant, or want to override it?* If so, it is a crutch, and it goes. Build the
-workbench, never the crutch.
-
-The programme splits an agent run into four roles with hard boundaries:
-
-| Role | Job | Boundary |
-|---|---|---|
-| **Solver** | Works the task with real tools | Never sees the grader |
-| **Verifier** | Checks the actual task state, not the solver's account of it | Read-only; never sees the grader |
-| **Harness** | Executes, records and bounds; holds the invariants | Never decides what the task needs |
-| **Grader** | Scores the result after the run ends | External; never part of the loop |
-
-> *The model pilots. The harness instruments. The verifier reflects. The ledger remembers. The grader decides.*
-
-Full statement: [docs/VISION.md](docs/VISION.md).
-
-## Research questions
-
-1. **False completion.** Agents finish confidently with wrong work. Can a harness tell a true finish from a false
-   one, and who should do the checking: the agent itself, a second model, or the environment?
-2. **Verification independence.** What does a verifier need to see, and what must it *not* see, to catch errors the
-   solver cannot?
-3. **Context economics.** What does context management cost at the level of a whole trajectory, not a single call?
-4. **Measurement validity.** When an agent result improves, how often is the improvement real?
-5. **Harness or model.** Which failures belong to the harness, and which to the model, and does a lever that helps
-   one model help another?
-
-## What we found
-
-**Verification is where a harness adds most, and where it fails most quietly.**
-- A completion verifier reported success across 20 runs while executing 0 real checks.
-- A reviewer shown the task and the real outputs, but *not* the agent's claims, caught 15 of 18 wrong finishes.
-  Shown the claims, it caught 10.
-- A requirement ledger, prewritten acceptance checks, a same-model reviewer and a reading judge were all
-  tried against false completion. None separated true finishes from false ones well enough to keep; the judge
-  scored at chance (AUROC 0.475).
-
-**Models answer pointed questions well, but do not choose to ask them.**
-- Shown its own output in a field-aware view and asked whether it was right, a model caught a reversed file 18 of 18
-  times. With the file shown raw, it caught it 1 time in 18.
-- Inside real runs, the same evidence led to 1 repair in 9.
-- Every lever that relied on the model asking itself failed. The open harness question is *who asks, and when*.
-
-**Outcomes are close to deterministic per model and task.**
-- The same harness and text gave one model 22 of 22 passes on a task where another model was wrong in nearly every
-  run, and the reverse on a second task.
-- A lever that only corrects one model's reading of one task is a crutch by the programme's own test.
-
-**Cheaper calls made trajectories more expensive.** Cutting context bytes by 29% raised model calls by 56%. Making
-the request prefix cache-stable instead halved cost per run at equal passes. Optimise the trajectory, not the call.
-
-**Most measured wins were measurement artefacts.**
-- A "78.5%" batch was a rate-limit storm: 456 of 482 verifier rounds had errored.
-- A pre-registered falsifier fired on our own harness on sealed held-out tasks.
-- 32 mechanisms were retired on evidence, and the [cemetery](research/cemetery.md) records why each one died.
-
-**Retrospective reference-agent comparisons are mixed.**
-
-| Aether against | Model (Aether / other) | Tasks × runs | Aether | Other | Cost per run (Aether / other) |
-|---|---|---|---|---|---|
-| Meta CLM agent | GLM-5.3-Flash / same | 13 × 2 | **25 of 26** | 20 of 26 | $0.041 / **$0.026** |
-| Terminus 2 | GLM-5.3-Flash / same | 18 runs | 12 of 18 | 12 of 18 | $0.054 / **$0.047** |
-| Claude Code | GLM-5.3-Flash / GLM-5.1 | 25 tasks, mean pass rate | 0.64 | 0.64 | **$0.031** / $0.250 |
-| Codex | GLM-5.3-Flash / GPT-5.6-Luna | 25 tasks, mean pass rate | 0.64 | 0.77 | **$0.031** / $0.316 |
-| Codex | GLM-5.3-Flash / GPT-6-Astra | 25 tasks, mean pass rate | 0.64 | 0.82 | **$0.031** / $1.302 |
-
-These comparisons were chosen after the runs. The table shows lower Aether costs in the listed Claude/Codex
-comparisons, but higher costs against Meta CLM and Terminus; pass results also vary by comparison. Model versions,
-task versions and cost accounting differ. The [comparison record](research/head-to-head.md) lists losses, run counts
-and caveats; these rows do not establish a general performance or cost advantage.
-
-Evidence and limits for each finding: [research/findings.md](research/findings.md) and
-[research/core/](research/core/).
-
-## Contributions
-
-- **Core Agent** ([core-agent](https://github.com/mohamud1961/core-agent)): the agent. A lean runtime in which every turn, tool call, result and timing is
-  recorded, with persistent named terminals, model-managed context, deadline visibility and disposable container
-  clones for running checks without touching the graded state.
-- **A public evaluation suite** ([evals/](evals/), [harness_evals/](harness_evals/)): 28 task definitions with
-  graders, references, known-bad states and careless-agent controls. The validation methods and their current
-  evidence boundary are documented in [the measurement-validity record](evals/methods/measurement-validity.md).
-  `python -m harness_evals validate-graders <task-directory>` runs the grader check for one task. Pointing it at
-  `evals/` also discovers archived task manifests, so that command is not a check of just the current 28 tasks.
-- **Cross-system synthesis** ([research/synthesis/](research/synthesis/)): 312 parseable runs from Harness B plus
-  mechanism and failure-family analysis across other harnesses.
-- **An open research record:** every Gen 5 pre-registration with its results ([research/core/](research/core/)), the
-  retired mechanisms ([research/cemetery.md](research/cemetery.md)), and how each finding sits against published work
-  ([research/related-work.md](research/related-work.md)).
-
-## Method
-
-- **Pre-registration.** Selected comparison studies state their question, predictions and falsifier before they run.
-  Results are appended without editing those predictions, and failed predictions are recorded as failed.
-- **Row-level audits.** Audits of scored boards have overturned published-looking wins and exposed invalid rows
-  ([case studies](workflows/case-studies/)). The historical catalogue includes evidence at different levels.
-- **Graders are testable too.** The current task packages include known-bad and careless-agent controls. The
-  available `validate-graders` command checks reference pass, untouched-state rejection, known-bad rejection,
-  determinism and Python-level grader file access; the repository records that a fresh suite-wide run was not
-  evidenced in its measurement-validity snapshot ([evals/](evals/)).
-- **No Fake Work.** A check that a known-bad case cannot fail is not a check, and a green produced by stubs, mocks or
-  shims does not count ([docs/no-fake-work.md](docs/no-fake-work.md)).
-- **Clean context.** No benchmark, grader or hidden-test framing ever reaches the model, and tests enforce it.
-
-## Five generations
-
-Each generation tested a different answer to "what should the harness add?" Each was replaced because a measurement
-said so.
-
-| Gen | Hypothesis | What ended it |
-|---|---|---|
-| 1. Planner memory | A planner as external memory for a stateless coding agent | An oracle mount leaked answers; one idea survived: the oracle-free verifier |
-| 2. Receipt kernel | A "done" claim needs a receipt; a task profile is generated before the loop | Fake progress: lock-in, circular self-checks, shape-only success |
-| 3. Architect, solver, verifier | A model writes the harness config and the solver and verifier prompts | The architect's proof authority was unsound; the verifier ran no real checks |
-| 4. Persistent worker, independent verifier | One persistent model owns the task; an independent verifier checks completion | A sealed held-out test did not support the lift claim |
-| 5. Aether Core | The model pilots a lean, fully recorded loop; the harness only instruments | Current: the false-completion programme above |
-
-The full arc: [research/generations/](research/generations/).
+**Method.** Predictions are written before each run and failed ones are recorded as failed. Graders are tested
+against known-bad and careless-agent controls. Scored boards are audited row by row. No benchmark, grader or
+hidden-test framing ever reaches the model. A check that a known-bad case cannot fail is not a check
+([No Fake Work](docs/no-fake-work.md)).
 
 ## The repository
 
