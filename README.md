@@ -25,7 +25,7 @@ By [Mohamud Mohamud](https://github.com/mohamud1961)
   closing-bracket tokens. Open benchmark, scorer and full report.
 - **The agent ([core-agent](https://github.com/mohamud1961/core-agent)).** Same passes as Codex on 25 Terminal-Bench
   2.1 tasks (25/25 each, same model), 26% cheaper.
-- **The failure in the wild (below).** Across more than 4,000 graded agent trials, the most common failure is an
+- **The failure in the wild (below).** In more than 4,000 agent trials read run by run (7,000+ graded in all), the most common failure is an
   assumption later treated as evidence. In 15 of 16 audited failures, the deciding fact was already in the
   environment.
 
@@ -85,7 +85,7 @@ checks before it counts. Difficulty is recorded separately, as a tier, and never
   attackers beat its grader with 5, then 6, exploits. Graders are now attacked before they are trusted.
 - **Predictions are frozen before every run.** Failed predictions are reported, not reinterpreted.
 
-### Status (26 Nov 2026)
+### Status (28 Nov 2026)
 
 | | |
 |---|---|
@@ -98,10 +98,12 @@ checks before it counts. Difficulty is recorded separately, as a tier, and never
 | Layer | What it measures | Status |
 |---|---|---|
 | **L1 diagnostic** | one deciding assumption, isolated with matched twins and controls | **9 valid tasks** |
-| **L2 professional workflows** | full jobs with many assumptions, scored decision by decision | designed |
+| **L2 professional workflows** | full jobs with many connected assumptions, scored decision by decision | **the flagship**; in build, three whole-job prototypes (warranty, manufacturing, lab assay) pass offline tests |
 | **L3 authentic cases** | real closed jobs from practitioners, selected before any model is run | designed |
 
-Next: more frontier-tier tasks, then held-out splits so results can be reported without the tasks ever going public.
+Next: the flagship release. 50+ candidate L2 workflows, at least 20 qualified and released, across GPT, Claude, Gemini,
+DeepSeek, Kimi, Qwen and small open models, with a held-out split so results can be reported without the tasks
+ever going public. APEX asks whether AI can do the work; AssumptionBench asks whether we can trust it.
 
 **Openness.** The method, rules and results are public here. Task files stay private so the benchmark doesn't leak
 into training data. The two tasks described above are demonstration items; the rest of the set is withheld.
@@ -161,7 +163,8 @@ Source: the official [Terminal-Bench 4.1 leaderboard](https://tbench.ai) and its
 ### Why it happens: Aether's own traces
 
 More than 4,000 graded trials studied run by run: 3,448 of Aether's agents, plus 736 public Terminal-Bench 2.1
-trials from 13 frontier models across OpenAI, Anthropic, Google, xAI, Meta and Zhipu.
+trials from 13 frontier models across OpenAI, Anthropic, Google, xAI, Meta and Zhipu. With the 3,300 Terminal-Bench
+4.1 trials above, classified by outcome, that is more than 7,000 graded trials in all.
 
 - **Ability is not the gap.** The same 13 models pass 91% of tasks that test ability and 40% of tasks that hinge on
   an assumption they should have checked.
@@ -234,7 +237,7 @@ Code, quickstart and how it is built: **[github.com/mohamud1961/core-agent](http
 | **Hiring AI engineers** (startups, product teams) | **[Core Agent](https://github.com/mohamud1961/core-agent)** | The cost comparison with Codex, real runs, a 60-second quickstart, how it is built and tested |
 | **Hiring research engineers** (labs, senior roles) | Read on, then [Core Agent](https://github.com/mohamud1961/core-agent) and [research/findings.md](research/findings.md) | How the engineering and the research fit, and the evidence behind each design choice |
 | **Building evals, benchmarks or RL environments** | **[AssumptionBench](#assumptionbench)**, then [evals/](evals/) | How tasks are made hard but fair: twins, supplied-fact controls, blind fairness reviews and graders attacked before any model run |
-| **Fellowships, residencies and grants** | **[unstated-values](https://github.com/mohamud1961/unstated-values)** (the model-internals study), then [research/incorrect-work.md](research/incorrect-work.md) | Incorrect work: the problem, the evidence from more than 4,000 trials, the plan, the method and the negative results |
+| **Fellowships, residencies and grants** | **[unstated-values](https://github.com/mohamud1961/unstated-values)** (the model-internals study), then [research/incorrect-work.md](research/incorrect-work.md) | Incorrect work: the problem, the evidence from more than 7,000 trials, the plan, the method and the negative results |
 
 ## The lab's record
 

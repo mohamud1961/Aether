@@ -82,9 +82,10 @@ The common shape: **the check that should settle the assumption is derived from 
 
 ### Aether's own traces
 
-**Scale.** More than 4,000 graded agent trials: 3,448 of Aether's own agents on Terminal-Bench, and 736 public
-Terminal-Bench 2.1 leaderboard trials from 13 frontier models across OpenAI, Anthropic, Google, xAI, Meta and
-Zhipu.
+**Scale.** More than 4,000 graded agent trials read run by run: 3,448 of Aether's own agents on Terminal-Bench, and
+736 public Terminal-Bench 2.1 leaderboard trials from 13 frontier models across OpenAI, Anthropic, Google, xAI, Meta
+and Zhipu. With the 3,300 public Terminal-Bench 4.1 trials, classified by outcome, more than 7,000 graded trials in
+all.
 
 **A universal LLM problem.** Six study tasks: three that test ability (bn-fit-modify, mcmc-sampling-stan,
 mteb-leaderboard) and three that hinge on an assumption the agent must check (extract-elf,
