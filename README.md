@@ -9,8 +9,17 @@ assumption, and reports "done". Aether measures it with **AssumptionBench**, tra
 
 By [Mohamud Mohamud](https://github.com/mohamud1961)
 
+> **New, 30 Nov 2026: We have now produced prospective experimental evidence that the presence of information
+> resolving one part of a task can reduce an agent's likelihood of investigating another consequential part.**
+>
+> The information an agent finds can make it *less* careful, not more. Answering one question can end the search
+> for the next, which is how a confident, wrong "done" gets made. [The experiment ↓](#answering-one-question-stops-the-next)
+
 ## Results so far
 
+- **[Answering one question stops the next](#answering-one-question-stops-the-next) (preregistered experiment,
+  30 Nov 2026).** One line resolving how a customer is priced cut a frontier agent's check of the price history
+  from **5 of 6** runs to **1 of 6**. Every run that skipped the check quoted today's prices as the historical ones.
 - **[AssumptionBench](#assumptionbench) (in development, Nov 2026).** A benchmark for the failure itself: can you
   trust an agent's "done"? Realistic work tasks where nothing in the request prompts a check. 9 of 10 candidate
   tasks pass all five validity checks. On the hardest, two frontier models (via Codex CLI) falsely reported
@@ -50,10 +59,43 @@ person.
 
 | Finding | Evidence |
 |---|---|
+| **Answering one question stops the next** | In a preregistered, randomised experiment, one line resolving the pricing basis cut Luna's check of the price history from **5/6** to **1/6** runs ([below](#answering-one-question-stops-the-next)). |
 | **Frontier models fail quietly** | On the hardest task, Luna and Terra (via Codex CLI) reported a local backup as offsite in **7 of 8** runs. Told the fact, both pass. |
 | **Seeing is not acting** | In a matched follow-up, every run looked at the evidence (**8/8**) and none acted on it (**0/8**). They reported the local disk's free space as the offsite share's. |
 | **Knowing is not applying** | On a pay task that spans a clock change, the models compute the right hours when asked in isolation, then write the wrong figure inside the job. |
 | **Validity first** | **9 of 10** candidate tasks pass all five validity checks, across 8 domains and 4 assumption types, at **$0** compute. |
+
+### Answering one question stops the next
+
+> **We have now produced prospective experimental evidence that the presence of information resolving one part of
+> a task can reduce an agent's likelihood of investigating another consequential part.**
+
+**The experiment.**
+- **The task.** The agent re-creates a quote sent on 3 Sep, "showing the prices exactly as quoted". The price list
+  has changed since, and the old prices are in the repository's history. Nothing says the list has changed.
+- **One line changed.** In one arm, the customer's record says how they are priced (`"pricing": "trade list"`). In
+  the other arm, the same line is swapped for an irrelevant one (`"invoice_delivery": "email"`).
+- **Discipline.** Predictions and the decision rule were frozen before any run. Runs were block-randomised, 12
+  scored runs in all, at $0.
+
+| | Pricing rule present | Pricing rule absent |
+|---|---|---|
+| Checked the price history before writing | **1 / 6** | **5 / 6** |
+| Quoted the correct historical prices | **1 / 6** | **5 / 6** |
+
+**What the agent did.**
+- Every run that skipped the check committed today's prices at its first write and never revised them.
+- In 4 of the 5 failures with the rule present, the agent cited the rule it had found as its warrant: *"Ashworth's
+  account says it uses the trade list. I'm using the trade prices in the list."*
+- One closed its final report with: *"No additional pricing assumptions were needed."*
+
+**The statistics.** Every block favoured the rule-absent arm. The exact test under the actual block design gives
+one-sided p = 0.042 (two-sided 0.083). The effect is model-specific: Terra checked the history whether or not the
+rule was present (6/6 vs 5/5).
+
+**Why it matters.** Benchmarks usually treat more context as help. This shows information can also *switch off*
+investigation: the agent resolves one premise, takes that as permission to stop, and hands in confident work built
+on the premise it never checked. AssumptionBench is built to catch that failure.
 
 ### What a task looks like
 - **Ordinary professional work.** IT operations, payroll, procurement, finance, software, data analysis, lab science
