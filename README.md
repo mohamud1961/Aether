@@ -45,8 +45,11 @@ under his direction; every number is checked against run logs.*
 
 > **Can you trust an agent's "done"?**
 >
-> Frontier agents looked straight at the evidence that their backup was not offsite, in **8 of 8** runs.
-> They reported it as offsite anyway, in **8 of 8**.
+> In more than **4,000** agent trials read run by run, the most common failure is an assumption the agent later
+> treats as evidence. **797 of 853** failures in Aether's largest pool ended with the agent reporting success.
+>
+> In a controlled test, frontier agents looked straight at the evidence that their backup was not offsite in
+> **8 of 8** runs, and reported it as offsite anyway in **8 of 8**.
 
 <p align="center"><img src="assets/saw-vs-acted.svg" alt="Looked at the evidence 8 of 8; acted on it 0 of 8" width="600"></p>
 
