@@ -2,7 +2,7 @@
 
 **An independent AI research lab working on reliable autonomous intelligence.**
 
-> **The problem:** Across every leading frontier lab, model family and scale, capable AI agents routinely fail not because they lack intelligence, but because they treat unsupported assumptions as established facts and confidently deliver incorrect work.
+> **The problem:** Across the top frontier agents (OpenAI, Anthropic, Google, GitHub) and open models from 0.5B to 40B, capable AI agents routinely fail not because they lack intelligence, but because they treat unsupported assumptions as established facts and confidently deliver incorrect work.
 
 As models are granted greater autonomy over longer, unfamiliar tasks with no answer key, **correct, verifiable work is the primary bottleneck on autonomous AI**. Increasing model scale and reasoning effort alone has not eliminated this failure.
 
