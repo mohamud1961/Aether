@@ -98,6 +98,16 @@ Even though the initial 19-trial screen was inconclusive on aggregate pass@1, on
 
 ---
 
+### 3.5 AFCP-1: Preregistered Residual-Stream Probe on Silent Near-Misses *(Clean Falsification)*
+
+To test whether `Unstated Values`' `AUROC 1.00` internal signal transfers to real multi-turn autonomous terminal failures, we ran a preregistered residual-stream probe (`AFCP-1`, `Qwen/Qwen3-8B` base and `sft_falsify_assert_s0`) on `200` matched same-task `TRAIN`-only pass/fail pairs (`400` trajectories, `166` silent `S2` near-misses with no visible error strings, `0` dropped pairs, `VALID`, within-pair permutation gate `ALL PASS`).
+
+- **Surface baselines (`B1` length `0.537`, `B2` observation TF-IDF/keywords `0.524`, `B3` prose `0.490`, `B4` log-prob/entropy `0.477`):** all at chance (`S2`: `0.515` / `0.506` / `0.488` / `0.469`).
+- **Primary predictions `P1` & `P2` — FALSIFIED:** At the first `"task_complete": true` decision turn (`dec_pre_turn`, best of `L16–L32`), `Qwen3-8B` linear probes achieved **AUROC `0.511`** overall (`95% CI [0.456, 0.564]`, pairwise `0.475`) and **AUROC `0.503`** on silent `S2` pairs (`95% CI [0.448, 0.558]`). The secondary confirm turn (`0.514` / `0.525`), pre-boolean position (`max 0.557` at `L16`), and `sft_falsify_assert_s0` (`Δ = -0.040`) were all flat at chance.
+- **Scientific meaning:** This separates autonomous false completion into two distinct regimes: **overridden evidence** (`Unstated Values` `AUROC 1.00`, `AssumptionBench` `8/8` saw contradiction) versus **blind silent near-misses** (`AFCP-1` `AUROC 0.503`), where the agent never ran the discriminating test and holds no linear internal alarm at 8B. *(Caveats: 8B model, off-policy teacher-forced trajectories, `4,096`-token window — larger on-policy models remain open.)* Rather than detecting wrong work after the fact, this points directly toward **outcome-grounded multi-turn RL** that trains agents to actively acquire falsifying evidence.
+
+---
+
 ## 4. Working Theoretical Synthesis *(Hypothesis — Not Yet Proven)*
 
 Across Aether's entire arc — `Unstated Values` (`AUROC 1.00` internal signal overridden by late lookup), `AssumptionBench` (`8/8` saw backup contradiction, `0/8` acted; `5/6→1/6` premature search stop), `Qwen3-4B` (`4/6` judged premise FALSE directly yet acted on it), `TermGrade` (`~100%` false completion, `96.5%` naked eyeballing), and the `toposort.py` blank-output confabulation — one unifying hypothesis emerges:
@@ -116,7 +126,7 @@ Breaking this attractor likely requires **outcome-grounded credit assignment** w
 | **Replicated Experimental Evidence (Specified Level)** | `Level-1` 30B 2-seed gains from same-trial conditional-warrant arcs (`W2h` beat exact marginal control `W2i` `+0.0031*`) and automated assertion trajectories (`W2e` `+0.0082*` `VERIFY`); `Level-3` `Qwen3-4B` direct-judgement vs action dissociation (`4/6`). |
 | **Preliminary Empirical Evidence** | `Level-4` single-task forensic breakdown (`toposort.py`: 5 tests run, 4 blank outputs ignored, false completion confirmed twice); `Level-2` `+39–41 pp` full-response vs action-token gap on `Qwen3-8B` (`n=110`). |
 | **Descriptive Association** | `14`-recipe positive-`ALL` 30B correlation between conventional aggregate loss and action-heavy turns (`r=+0.194`) and rank inversions (`A3_unified` `#2→#12`). *(Explicitly downgraded from an earlier internal overstatement; not proven to predict autonomous pass@1.)* |
-| **Falsified Hypotheses** | Blind trace-only silent-premise coding (`0/5` Clock); raw `TMax-9B` sibling-split mining (`0/15` verified silent premises); `Qwen3-4B L33` relevance-specific circuit (`irrelevant alarm 0.73 > contradiction 0.60`); high-surprise off-policy SFT (`-0.0049*`); single-teacher SFT (`-0.0121*`); cross-domain `M1` warm-start (`+0.0004`); `<45`-token verify filtering (`-0.0032`); 40-step early arm ranking (`r=0.568`). |
+| **Falsified Hypotheses** | **AFCP-1 8B silent near-miss linear probe (`Qwen3-8B` base + `sft_falsify_assert_s0`, `N=200` matched same-task pairs, `166` silent `S2`, `VALID`, permutation gate `ALL PASS`: `P1` AUROC `0.511`, `S2` `P2` AUROC `0.503`, `B4` log-prob `0.477` — dead at chance, establishing a sharp boundary vs `Unstated Values` `AUROC 1.00`)**; blind trace-only silent-premise coding (`0/5` Clock); raw `TMax-9B` sibling-split mining (`0/15` verified silent premises); `Qwen3-4B L33` relevance-specific circuit (`irrelevant alarm 0.73 > contradiction 0.60`); high-surprise off-policy SFT (`-0.0049*`); single-teacher SFT (`-0.0121*`); cross-domain `M1` warm-start (`+0.0004`); `<45`-token verify filtering (`-0.0032`); 40-step early arm ranking (`r=0.568`). |
 | **Inconclusive / Quarantined** | Initial 19-trial Modal `DEV_SCREEN_14` pass@1 comparison (`10/19` concurrency stalls + hard-half skew); early `0.6B/4B` & `J1–J3` synthetic-frame runs (`N`-label generator bug); `QuestBench` 0.6B CPU screen (format caps + source-ID mismatch). |
 | **Not Yet Tested** | Balanced 5-arm zero-retrain autonomous evaluation of our 4 preserved `Qwen3-8B` adapters; action-token-weighted SFT (`AT-SFT`); outcome-grounded Environmental RL (`GRPO`/`RLVR`); sealed `LOCKBOX_57` confirmation. |
 
