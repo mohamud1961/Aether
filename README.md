@@ -8,7 +8,7 @@ Our mission is to understand how unsupported assumptions acquire evidential auth
 
 > **The research question:** How does information acquire the computational authority to govern a model's decisions, and why does that authority sometimes become disconnected from the evidence supporting it?
 
-**Why it matters:** across top frontier agents (OpenAI, Anthropic, Google, GitHub) and open models from 0.5B to 40B, capable agents repeatedly treat unsupported assumptions as established facts and confidently deliver incorrect work. Larger models and more reasoning effort alone have not eliminated this failure.
+**Why it matters:** across top frontier models from OpenAI, Anthropic, Google, Meta and open source models, models and agents repeatedly treat unsupported assumptions as established facts and confidently deliver incorrect work. Larger models and more reasoning effort alone have not eliminated this failure.
 
 A simplified example:
 
